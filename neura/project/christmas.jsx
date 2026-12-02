@@ -5,8 +5,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './christmas.css';
 
-const BULBS = ['#22D3A0', '#F0B429', '#E0484A', '#4FAEB2'];
-
 /* ---------- Nieve ---------- */
 const Snow = () => {
   const ref = useRef(null);
@@ -83,47 +81,103 @@ const Snow = () => {
   return <canvas ref={ref} className="xmas-snow" aria-hidden="true" />;
 };
 
-/* ---------- Guirnalda de luces ---------- */
+/* ---------- Adornos colgantes ---------- */
 // El cable se estira con preserveAspectRatio="none" (es una línea, no se nota);
-// las bombitas son HTML, así quedan redondas.
-const Garland = () => {
-  const [{ top, count }, setFit] = useState({ top: 72, count: 8 });
+// Cada adorno cuelga de su hilo y se hamaca. En celular quedan los de hilo corto.
+const ORNAMENTS = [
+  // Los del centro cuelgan corto: ahí abajo va el texto chico del hero.
+  // En celular quedan solo los de los extremos, lejos de la tarjeta del logo.
+  { x: 4,  len: 88, size: 28, kind: "star",    color: "gold",  movil: true },
+  { x: 11, len: 52, size: 30, kind: "stripes", color: "red",   movil: true },
+  { x: 19, len: 96, size: 26, kind: "dots",    color: "green", movil: false },
+  { x: 27, len: 38, size: 22, kind: "dots",    color: "teal",  movil: false }, // acá abajo está la estrella del arbolito
+  { x: 35, len: 26, size: 26, kind: "plain",   color: "teal",  movil: false },
+  { x: 43, len: 22, size: 24, kind: "stripes", color: "red",   movil: false },
+  { x: 57, len: 28, size: 24, kind: "dots",    color: "gold",  movil: false },
+  { x: 65, len: 24, size: 22, kind: "star",    color: "green", movil: false },
+  { x: 73, len: 80, size: 30, kind: "stripes", color: "red",   movil: false },
+  { x: 81, len: 46, size: 26, kind: "plain",   color: "gold",  movil: true },
+  { x: 89, len: 92, size: 26, kind: "dots",    color: "green", movil: false },
+  { x: 96, len: 56, size: 24, kind: "star",    color: "red",   movil: true },
+];
+
+// Estrella de 5 puntas centrada en (cx, cy)
+const starPath = (cx, cy, R) => Array.from({ length: 10 }, (_, i) => {
+  const a = (-90 + i * 36) * Math.PI / 180;
+  const d = i % 2 ? R * 0.45 : R;
+  return `${i ? "L" : "M"}${(cx + Math.cos(a) * d).toFixed(2)} ${(cy + Math.sin(a) * d).toFixed(2)}`;
+}).join("") + "Z";
+
+// Bola o estrella, con su casquillo y su argolla. viewBox 40x50, el hilo llega a y=0.
+const Shape = ({ kind, id }) => {
+  const cap = (
+    <>
+      <path className="xmas-orn-ring" d="M20 2 a4.5 4.5 0 0 1 0 9 a4.5 4.5 0 0 1 0 -9" />
+      <rect className="xmas-orn-cap" x="16" y="9" width="8" height="6" rx="1.6" />
+    </>
+  );
+  if (kind === "star") {
+    return <>{cap}<path className="xmas-orn-body" d={starPath(20, 33, 17)} /></>;
+  }
+  return (
+    <>
+      {cap}
+      <defs><clipPath id={id}><circle cx="20" cy="33" r="16" /></clipPath></defs>
+      <circle className="xmas-orn-body" cx="20" cy="33" r="16" />
+      <g clipPath={`url(#${id})`}>
+        {kind === "stripes" && (
+          <>
+            <rect className="xmas-orn-mark" x="2" y="24" width="36" height="5" rx="2.5" />
+            <rect className="xmas-orn-mark" x="2" y="36" width="36" height="5" rx="2.5" />
+          </>
+        )}
+        {kind === "dots" && (
+          <>
+            <rect className="xmas-orn-mark" x="2" y="29" width="36" height="9" rx="4.5" />
+            <circle className="xmas-orn-body" cx="12" cy="33.5" r="2.1" />
+            <circle className="xmas-orn-body" cx="20" cy="33.5" r="2.1" />
+            <circle className="xmas-orn-body" cx="28" cy="33.5" r="2.1" />
+          </>
+        )}
+      </g>
+      <ellipse className="xmas-orn-shine" cx="14" cy="26" rx="4.5" ry="3" transform="rotate(-30 14 26)" />
+    </>
+  );
+};
+
+const Ornaments = () => {
+  const [top, setTop] = useState(72);
 
   useEffect(() => {
     const measure = () => {
-      const nav = document.querySelector('nav.nav') || document.querySelector('.m-nav');
-      const w = window.innerWidth;
-      setFit({
-        top: nav ? nav.offsetHeight : 72,
-        count: Math.min(16, Math.max(5, Math.round(w / (w < 600 ? 62 : 150)))),
-      });
+      const nav = document.querySelector("nav.nav") || document.querySelector(".m-nav");
+      setTop(nav ? nav.offsetHeight : 72);
     };
     measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, []);
 
-  // Festones: un arco por bombita, de 10 unidades de ancho y 16 de caída
-  const span = 100 / count;
-  const wire = Array.from({ length: count }, (_, i) =>
-    `${i === 0 ? `M0 2 Q${span / 2} 18` : `Q${span * (i + 0.5)} 18`} ${span * (i + 1)} 2`
-  ).join(' ');
-
   return (
-    <div className="xmas-garland" style={{ top: `${top}px` }} aria-hidden="true">
-      <svg className="xmas-wire" viewBox="0 0 100 20" preserveAspectRatio="none" focusable="false">
-        <path d={wire} />
-      </svg>
-      {Array.from({ length: count }, (_, i) => (
-        <span
+    <div className="xmas-orns" style={{ top: `${top}px` }} aria-hidden="true">
+      {ORNAMENTS.map((o, i) => (
+        <div
           key={i}
-          className="xmas-bulb"
+          className={`xmas-orn xmas-orn--${o.color}${o.movil ? "" : " xmas-orn--solo-escritorio"}`}
           style={{
-            left: `${span * (i + 0.5)}%`,
-            '--c': BULBS[i % BULBS.length],
-            animationDelay: `${(i % 5) * 0.4}s`,
+            left: `${o.x}%`,
+            "--len": `${o.len}px`,
+            "--size": `${o.size}px`,
+            animationDelay: `${i * 0.07}s`,
           }}
-        />
+        >
+          <div className="xmas-orn-sway" style={{ animationDelay: `${1 + (i % 4) * 0.5}s`, animationDuration: `${3.4 + (i % 3) * 0.7}s` }}>
+            <span className="xmas-orn-string" />
+            <svg className="xmas-orn-shape" viewBox="0 0 40 50" focusable="false">
+              <Shape kind={o.kind} id={`xo${i}`} />
+            </svg>
+          </div>
+        </div>
       ))}
     </div>
   );
@@ -132,7 +186,7 @@ const Garland = () => {
 const Christmas = () => (
   <>
     <Snow />
-    <Garland />
+    <Ornaments />
   </>
 );
 
