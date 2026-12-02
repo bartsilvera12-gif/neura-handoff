@@ -226,6 +226,7 @@ const Footer = () => (
       <div className="footer-bottom">
         <span>© 2026 NEURA · Crecimiento con orden.</span>
         <div className="footer-bottom-links">
+          <span className="xmas-greeting">Felices fiestas</span>
           <a href="#/privacidad">Política de privacidad</a>
         </div>
       </div>

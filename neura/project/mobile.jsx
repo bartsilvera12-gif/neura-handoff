@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './mobile.css';
 import logoUrl from './neura-logo.jpeg?url';
+import gorroUrl from './uploads/gorro-navidad.png?url';
 import Services from './services.jsx';
 import { Clients } from './clients.jsx';
 import ZentraSection from './zentra-section.jsx';
@@ -49,6 +50,8 @@ const MHero = () => (
     <div className="m-hero-grid-bg" />
     <div className="m-hero-inner">
       <div className="m-hero-logo-wrap">
+        {/* Gorro de Papá Noel, solo en modo navidad (christmas.css) */}
+        <img className="xmas-hat" src={gorroUrl} alt="" aria-hidden="true" />
         <span className="m-hero-logo-ring" />
         <div
           className="m-hero-logo-mark"
@@ -284,6 +287,7 @@ const MFooter = () => (
       </div>
       <div className="m-footer-bottom">
         © 2026 NEURA · Crecimiento con orden.
+        <span className="xmas-greeting">Felices fiestas</span>
         <a href="#/privacidad" className="m-footer-legal">Política de privacidad</a>
       </div>
     </div>

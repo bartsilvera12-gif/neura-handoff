@@ -11,6 +11,12 @@ import { createRoot } from 'react-dom/client';
 import App, { WhatsAppBubble } from './app.jsx';
 import MobileApp from './mobile.jsx';
 import Privacy from './privacy.jsx';
+import Christmas from './christmas.jsx';
+
+// Modo navidad: nieve, luces y saludo. En false el sitio queda exactamente como antes.
+const NAVIDAD = true;
+// Antes de pintar: el hero mide su espacio al montarse y mira esta marca
+document.documentElement.dataset.navidad = NAVIDAD ? 'on' : 'off';
 
 const MOBILE_BREAKPOINT = 820;
 // Ruta con "#/" para no chocar con las anclas de sección (#servicios, #contacto...).
@@ -52,12 +58,10 @@ const Root = () => {
     }
   }, [isPrivacy]);
 
-  if (isPrivacy) return <Privacy />;
-  if (isMobile) return <MobileApp />;
   return (
     <>
-      <App />
-      <WhatsAppBubble />
+      {isPrivacy ? <Privacy /> : isMobile ? <MobileApp /> : <><App /><WhatsAppBubble /></>}
+      {NAVIDAD && <Christmas />}
     </>
   );
 };

@@ -1,0 +1,146 @@
+/* NAVIDAD (christmas.jsx) — todo bajo [data-navidad="on"]: apagar el modo deja el
+   sitio igual que antes. Capas del sitio: secciones 0–1, header 100, botones flotantes 999. */
+
+/* Nieve: sobre el contenido, debajo del header y de los botones flotantes */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  display: none;
+}
+[data-navidad="on"] .xmas-snow { display: block; }
+
+/* Guirnalda de luces, colgada del borde inferior del header */
+.xmas-garland {
+  position: fixed;
+  left: 0; right: 0;
+  height: 44px;
+  z-index: 99;
+  pointer-events: none;
+  display: none;
+}
+[data-navidad="on"] .xmas-garland { display: block; }
+
+.xmas-garland .xmas-wire {
+  display: block;
+  width: 100%; height: 100%;
+  overflow: visible;
+}
+.xmas-garland .xmas-wire path {
+  fill: none;
+  stroke: rgba(7, 16, 31, 0.28);
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Bombitas: HTML (no se deforman con el cable estirado) */
+.xmas-garland .xmas-bulb {
+  position: absolute;
+  top: 31px;
+  width: 11px; height: 14px;
+  margin-left: -5.5px;
+  border-radius: 50% 50% 48% 48% / 38% 38% 62% 62%;
+  background: var(--c);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--c) 70%, transparent);
+  animation: xmas-twinkle 2.6s ease-in-out infinite;
+}
+/* Casquillo */
+.xmas-garland .xmas-bulb::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: -4px;
+  width: 5px; height: 5px;
+  margin-left: -2.5px;
+  border-radius: 2px;
+  background: rgba(7, 16, 31, 0.45);
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px 1px color-mix(in srgb, var(--c) 70%, transparent); }
+  50%      { opacity: 0.72; box-shadow: 0 0 16px 3px color-mix(in srgb, var(--c) 85%, transparent); }
+}
+
+/* Saludo del pie: solo en modo navidad */
+.xmas-greeting { display: none; }
+[data-navidad="on"] .xmas-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #F6E7C8;
+  background: rgba(224, 72, 74, 0.16);
+  border: 1px solid rgba(240, 180, 41, 0.35);
+}
+[data-navidad="on"] .xmas-greeting::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #F0B429;
+  box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.22);
+}
+
+/* Celular: guirnalda y saludo un poco más chicos. La guirnalda queda fuera de .m-app
+   (se dibuja al lado del árbol móvil), así que va por ancho de pantalla. */
+@media (max-width: 820px) {
+  .xmas-garland { height: 32px; }
+  .xmas-garland .xmas-bulb { top: 21px; width: 9px; height: 12px; margin-left: -4.5px; }
+  .xmas-garland .xmas-bulb::before { top: -3px; width: 4px; height: 4px; margin-left: -2px; }
+}
+[data-navidad="on"] .m-app .xmas-greeting { font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-garland .xmas-bulb { animation: none; }
+}
+
+/* Los puntos de la N como arbolito: verdes, con estrella en la punta */
+.glyph-hero .gh-star { display: none; }
+[data-navidad="on"] .glyph-hero .gh-dots { fill: url(#gh-tree); }
+[data-navidad="on"] .glyph-hero .gh-dots circle:first-of-type { display: none; }
+[data-navidad="on"] .glyph-hero .gh-star {
+  display: block;
+  fill: #FFE9A8;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255, 214, 110, 0.95)) drop-shadow(0 0 22px rgba(255, 190, 50, 0.65));
+  animation: xmas-star 2.8s ease-in-out infinite;
+}
+@keyframes xmas-star {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+  50%      { transform: scale(1.14) rotate(8deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-navidad="on"] .glyph-hero .gh-star { animation: none; }
+}
+
+/* Celular: gorro de Papá Noel apoyado en la tarjeta del logo del hero */
+.xmas-hat { display: none; }
+[data-navidad="on"] .m-app .m-hero-logo-wrap { margin-top: 62px; } /* el gorro sobresale hacia arriba */
+[data-navidad="on"] .xmas-hat {
+  display: block;
+  position: absolute;
+  top: -32px; left: -46px;
+  width: 84px; height: auto;
+  /* Espejado: en el dibujo la punta cae a la derecha y apuntaba hacia adentro de la tarjeta */
+  transform: scaleX(-1) rotate(-14deg);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 5px rgba(7, 16, 31, 0.22));
+  z-index: 2;
+}
+
+/* Escritorio: casitas nevadas al pie del hero (la imagen ya viene sin cielo).
+   Van detrás del texto, pegadas al borde izquierdo; en pantallas bajas se achican y el
+   borde derecho se desvanece para que la nieve no corte en seco. */
+.glyph-hero .gh-village { display: none; }
+[data-navidad="on"] .glyph-hero .gh-village {
+  display: block;
+  position: absolute;
+  left: 0; bottom: 0;
+  height: min(23.75vw, 26vh);
+  width: auto;
+  max-width: 100%;
+  -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 97%);
+  mask-image: linear-gradient(to right, #000 72%, transparent 97%);
+}

@@ -3,9 +3,17 @@
 import React, { useEffect, useState } from 'react';
 import GlyphPortal from './glyph-portal.jsx';
 import { NEURA_GLYPHS, NEURA_DOTS } from './neura-glyphs.js';
+import puebloUrl from './uploads/casitas-navidad.png?url';
 import './glyph-hero.css';
 
 const WORD = 'NEURA';
+
+// Estrella de 5 puntas centrada en (cx, cy), para la punta del arbolito navideño
+const star = (cx, cy, R) => Array.from({ length: 10 }, (_, i) => {
+  const a = (-90 + i * 36) * Math.PI / 180;
+  const d = i % 2 ? R * 0.42 : R;
+  return `${i ? 'L' : 'M'}${(cx + Math.cos(a) * d).toFixed(2)} ${(cy + Math.sin(a) * d).toFixed(2)}`;
+}).join('') + 'Z';
 
 // Caja de la palabra en las unidades de las letras: el SVG de los puntos usa la misma, así
 // cae justo sobre la N (el portal publica el alto real en --gp-word-top/--gp-word-bottom).
@@ -69,9 +77,12 @@ const useHeroFit = () => {
       const navH = nav ? nav.offsetHeight : 80;
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const ABOVE = 46 + 20;  // texto chico (18) + separaciones
+      // En navidad, lugar para la guirnalda colgada del header (christmas.jsx)
+      const garland = document.documentElement.dataset.navidad === 'on' ? 34 : 0;
+      const ABOVE = 46 + 20 + garland;  // texto chico (18) + separaciones
       const BELOW = 136;      // texto + botón debajo de la palabra
       const HINT = h * 0.06 + 26; // "Deslizá para entrar"
+      // Franja del pueblito navideño al pie (christmas.css usa el mismo alto)
       const byWidth = w * 0.9 * (BOX.height / BOX.width);
       const byHeight = (h - HINT - BELOW - navH - ABOVE) / (1 + DOTS_ABOVE);
       const size = Math.round(Math.max(120, Math.min(byWidth, byHeight)));
@@ -116,6 +127,8 @@ const GlyphHero = () => {
       background={<div className="gh-field" />}
       front={
         <>
+          {/* Casitas nevadas al pie, solo en modo navidad (christmas.css) */}
+          <img className="gh-village" src={puebloUrl} alt="" aria-hidden="true" />
           {/* Los puntos turquesa del logo sobre la N; se van con el resto al empezar el zoom */}
           <svg
             className="gh-dots"
@@ -123,7 +136,17 @@ const GlyphHero = () => {
             style={{ aspectRatio: `${BOX.width} / ${BOX.height}` }}
             aria-hidden="true"
           >
+            {/* En navidad (christmas.css) los puntos se tiñen de verde y el de la punta
+                deja su lugar a la estrella. */}
+            <defs>
+              <linearGradient id="gh-tree" gradientUnits="userSpaceOnUse" x1="0" y1={NEURA_DOTS[0].cy} x2="0" y2={NEURA_DOTS[NEURA_DOTS.length - 1].cy}>
+                <stop offset="0" stopColor="#4ADE80" />
+                <stop offset="0.55" stopColor="#16A34A" />
+                <stop offset="1" stopColor="#0E7A3C" />
+              </linearGradient>
+            </defs>
             {NEURA_DOTS.map((d, i) => <circle key={i} cx={d.cx} cy={d.cy} r={d.r} />)}
+            <path className="gh-star" d={star(NEURA_DOTS[0].cx, NEURA_DOTS[0].cy, NEURA_DOTS[0].r * 4.6)} />
           </svg>
           <p className="gh-eyebrow">
             <span className="gh-dot" />
