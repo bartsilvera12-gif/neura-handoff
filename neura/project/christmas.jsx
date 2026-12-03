@@ -186,22 +186,29 @@ const Ornaments = () => {
   );
 };
 
-// La nieve y los adornos arrancan recién cuando la página terminó de cargar: si no, la
-// caída de los adornos pelea con el armado del hero y se ve a tirones.
-const useDespuesDeCargar = () => {
+// La nieve y los adornos no arrancan junto con el resto: si no, la caída pelea con el
+// armado del hero y se ve a tirones. Esperamos a que el navegador quede libre, pero sin
+// pasar de 1,2 s: el evento `load` solo no sirve, porque depende de que terminen de
+// bajar todas las fotos y videos de la página.
+const useCuandoHayaLugar = () => {
   const [listo, setListo] = useState(false);
   useEffect(() => {
-    let t = 0;
-    const arrancar = () => { t = setTimeout(() => setListo(true), 150); };
-    if (document.readyState === 'complete') arrancar();
-    else window.addEventListener('load', arrancar, { once: true });
-    return () => { clearTimeout(t); window.removeEventListener('load', arrancar); };
+    let hecho = false;
+    const arrancar = () => { if (!hecho) { hecho = true; setListo(true); } };
+    const tope = setTimeout(arrancar, 1200);
+    const ocioso = window.requestIdleCallback
+      ? window.requestIdleCallback(arrancar, { timeout: 1200 })
+      : setTimeout(arrancar, 700);
+    return () => {
+      clearTimeout(tope);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(ocioso); else clearTimeout(ocioso);
+    };
   }, []);
   return listo;
 };
 
 const Christmas = () => {
-  if (!useDespuesDeCargar()) return null;
+  if (!useCuandoHayaLugar()) return null;
   return (
     <>
       <Snow />
