@@ -28,11 +28,14 @@
   width: calc(var(--size) * var(--k));
   margin-left: calc(var(--size) * var(--k) / -2);
   animation: xmas-caer 0.9s cubic-bezier(.2, .9, .3, 1.25) both;
+  will-change: transform, opacity;
 }
+.xmas-orns--quieto .xmas-orn { will-change: auto; }
 /* El hamacado va en una capa aparte: así no pelea con la caída de entrada */
 .xmas-orn-sway {
   transform-origin: top center;
   animation: xmas-hamaca 4s ease-in-out infinite alternate;
+  will-change: transform;
 }
 .xmas-orn-string {
   display: block;
@@ -47,8 +50,9 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 3px 4px rgba(7, 16, 31, 0.18));
 }
+/* La sombra recién cuando terminaron de caer: durante la caída cuesta un mundo */
+.xmas-orns--quieto .xmas-orn-shape { filter: drop-shadow(0 3px 4px rgba(7, 16, 31, 0.18)); }
 .xmas-orn--red { color: #D9262E; }
 .xmas-orn--green { color: #157A4F; }
 .xmas-orn--gold { color: #F0B429; }
@@ -149,6 +153,21 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-navidad="on"] .glyph-hero .gh-star { animation: none; }
+}
+
+/* Escritorio: el gorro de Papá Noel sobre la punta de la N, con la misma caja que los
+   puntos (va dentro del alto que el hero ya reserva arriba de la palabra). */
+.glyph-hero .gh-hat { display: none; }
+[data-navidad="on"] .glyph-hero .gh-hat {
+  display: block;
+  position: absolute;
+  top: var(--gp-word-top, 35%);
+  left: 50%;
+  height: calc(var(--gp-word-bottom, 50%) - var(--gp-word-top, 35%));
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(7, 16, 31, 0.22));
 }
 
 /* Celular: gorro de Papá Noel apoyado en la tarjeta del logo del hero */

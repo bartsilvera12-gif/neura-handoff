@@ -147,6 +147,8 @@ const Shape = ({ kind, id }) => {
 
 const Ornaments = () => {
   const [top, setTop] = useState(72);
+  // Mientras caen no llevan sombra: recalcular 12 drop-shadow por cuadro traba la entrada.
+  const [quieto, setQuieto] = useState(false);
 
   useEffect(() => {
     const measure = () => {
@@ -155,11 +157,12 @@ const Ornaments = () => {
     };
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const t = setTimeout(() => setQuieto(true), 1900); // última caída: 0.77s de retraso + 0.9s
+    return () => { clearTimeout(t); window.removeEventListener("resize", measure); };
   }, []);
 
   return (
-    <div className="xmas-orns" style={{ top: `${top}px` }} aria-hidden="true">
+    <div className={`xmas-orns${quieto ? " xmas-orns--quieto" : ""}`} style={{ top: `${top}px` }} aria-hidden="true">
       {ORNAMENTS.map((o, i) => (
         <div
           key={i}
@@ -183,11 +186,28 @@ const Ornaments = () => {
   );
 };
 
-const Christmas = () => (
-  <>
-    <Snow />
-    <Ornaments />
-  </>
-);
+// La nieve y los adornos arrancan recién cuando la página terminó de cargar: si no, la
+// caída de los adornos pelea con el armado del hero y se ve a tirones.
+const useDespuesDeCargar = () => {
+  const [listo, setListo] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const arrancar = () => { t = setTimeout(() => setListo(true), 150); };
+    if (document.readyState === 'complete') arrancar();
+    else window.addEventListener('load', arrancar, { once: true });
+    return () => { clearTimeout(t); window.removeEventListener('load', arrancar); };
+  }, []);
+  return listo;
+};
+
+const Christmas = () => {
+  if (!useDespuesDeCargar()) return null;
+  return (
+    <>
+      <Snow />
+      <Ornaments />
+    </>
+  );
+};
 
 export default Christmas;

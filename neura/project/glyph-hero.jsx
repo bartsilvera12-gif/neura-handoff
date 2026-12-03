@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import GlyphPortal from './glyph-portal.jsx';
 import { NEURA_GLYPHS, NEURA_DOTS } from './neura-glyphs.js';
 import puebloUrl from './uploads/casitas-navidad.png?url';
+import gorroUrl from './uploads/gorro-navidad.png?url';
 import './glyph-hero.css';
 
 const WORD = 'NEURA';
@@ -129,6 +130,19 @@ const GlyphHero = () => {
         <>
           {/* Casitas nevadas al pie, solo en modo navidad (christmas.css) */}
           <img className="gh-village" src={puebloUrl} alt="" aria-hidden="true" />
+          {/* Navidad: el gorro de Papá Noel apoyado en la punta de la N (christmas.css lo
+              muestra). Va en la misma caja que los puntos, en unidades de las letras, así
+              queda clavado sobre la letra en cualquier tamaño de pantalla. */}
+          <svg
+            className="gh-hat"
+            viewBox={`${BOX.x} ${BOX.y} ${BOX.width} ${BOX.height}`}
+            style={{ aspectRatio: `${BOX.width} / ${BOX.height}` }}
+            aria-hidden="true"
+          >
+            <g transform="translate(32 -121) scale(-1 1) rotate(-16) translate(-47 -35)">
+              <image href={gorroUrl} x="0" y="0" width="94" height="72" />
+            </g>
+          </svg>
           {/* Los puntos turquesa del logo sobre la N; se van con el resto al empezar el zoom */}
           <svg
             className="gh-dots"
