@@ -86,7 +86,7 @@ const MHero = () => (
       </div>
       <div className="m-hero-stats">
         <div className="m-stat">
-          <div className="m-stat-num">50+</div>
+          <div className="m-stat-num">100+</div>
           <div className="m-stat-label">Negocios digitalizados</div>
         </div>
         <div className="m-stat">

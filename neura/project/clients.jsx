@@ -41,7 +41,7 @@ const Clients = ({ mobile = false }) => {
             Empresas que ya están <span className="cl-accent">creciendo con orden</span>.
           </h2>
           <p className={mobile ? 'm-p reveal' : 'reveal'} data-delay="2">
-            Más de 50 negocios de Paraguay digitalizaron su operación con nosotros: tiendas,
+            Más de 100 negocios de Paraguay digitalizaron su operación con nosotros: tiendas,
             ferreterías, gastronomía, inmobiliarias y más.
           </p>
         </div>
