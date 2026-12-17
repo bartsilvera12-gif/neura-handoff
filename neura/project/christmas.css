@@ -20,6 +20,14 @@
   display: none;
 }
 [data-navidad="on"] .xmas-orns { display: block; }
+/* Al bajar del inicio se van: no tienen por qué colgar sobre el resto del sitio, y así
+   el navegador se saca de encima doce capas animadas mientras se scrollea. */
+.xmas-orns--fuera {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.xmas-orns { transition: opacity 0.35s ease; }
 
 .xmas-orn {
   --k: 1;                      /* escala (en celular baja) */

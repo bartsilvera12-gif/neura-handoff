@@ -31,7 +31,7 @@ const Snow = () => {
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
       // Pocos copos en pantallas chicas, más en las grandes
@@ -46,9 +46,11 @@ const Snow = () => {
       last = now;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#EFF7FF';
-      ctx.shadowColor = 'rgba(7, 16, 31, 0.33)';
-      ctx.shadowBlur = 2.5;
+      // Contorno fino en vez de sombra difuminada: se ve igual sobre el fondo claro y
+      // cuesta muchísimo menos por cuadro (la sombra se vuelve a difuminar en cada copo).
+      ctx.fillStyle = '#F2F8FF';
+      ctx.strokeStyle = 'rgba(7, 16, 31, 0.3)';
+      ctx.lineWidth = 0.7;
       for (const f of flakes) {
         f.y += f.speed * dt;
         f.phase += dt;
@@ -57,9 +59,9 @@ const Snow = () => {
         ctx.beginPath();
         ctx.arc(f.x + Math.sin(f.phase) * f.sway, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
       raf = requestAnimationFrame(frame);
     };
 
@@ -149,6 +151,9 @@ const Ornaments = () => {
   const [top, setTop] = useState(72);
   // Mientras caen no llevan sombra: recalcular 12 drop-shadow por cuadro traba la entrada.
   const [quieto, setQuieto] = useState(false);
+  // Al bajar del inicio se van: cuelgan del header y abajo quedaban sobre las secciones,
+  // además de doce capas hamacándose mientras se scrollea.
+  const [fuera, setFuera] = useState(false);
 
   useEffect(() => {
     const measure = () => {
@@ -157,12 +162,31 @@ const Ornaments = () => {
     };
     measure();
     window.addEventListener("resize", measure);
+
+    let pedido = 0;
+    const mirar = () => {
+      pedido = 0;
+      setFuera(window.scrollY > window.innerHeight * 0.35);
+    };
+    const onScroll = () => { if (!pedido) pedido = requestAnimationFrame(mirar); };
+    mirar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     const t = setTimeout(() => setQuieto(true), 1900); // última caída: 0.77s de retraso + 0.9s
-    return () => { clearTimeout(t); window.removeEventListener("resize", measure); };
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(pedido);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
-    <div className={`xmas-orns${quieto ? " xmas-orns--quieto" : ""}`} style={{ top: `${top}px` }} aria-hidden="true">
+    <div
+      className={`xmas-orns${quieto ? " xmas-orns--quieto" : ""}${fuera ? " xmas-orns--fuera" : ""}`}
+      style={{ top: `${top}px` }}
+      aria-hidden="true"
+    >
       {ORNAMENTS.map((o, i) => (
         <div
           key={i}
